@@ -85,3 +85,143 @@
 .form-button button:hover {
     background-color: #104B2E;
 }
+
+
+/* Amount input */
+.form-field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 24px;
+}
+
+.form-field label {
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #333333;
+}
+
+.form-field input {
+    padding: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+/* Deposit and withdrawal buttons */
+.dashboard-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.dashboard-buttons button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 5px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.deposit-button {
+    background-color: #17633F;
+    color: white;
+}
+
+.deposit-button:hover {
+    background-color: #104B2E;
+}
+
+.withdraw-button {
+    background-color: #E8EEE9;
+    color: #164B35;
+}
+
+.withdraw-button:hover {
+    background-color: #D5E2D8;
+}
+
+.signon-container,
+.account-card {
+    width: 90%;
+    max-width: 960px;
+    box-sizing: border-box;
+    margin: 24px auto;
+}
+
+.account-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    background-color: #ffffff;
+    padding: 24px 36px;
+    margin: 24px auto;
+
+    border: 1px solid #eeeeee;
+    border-radius: 24px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+}
+
+.account-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.account-details h2 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+    color: #222222;
+}
+
+.account-details sup {
+    font-size: 12px;
+}
+
+.account-details span {
+    font-size: 22px;
+    color: #888888;
+}
+
+.account-balance {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.balance-amount {
+    font-size: 42px;
+    color: #222222;
+    font-weight: 400;
+}
+
+.balance-label {
+    font-size: 22px;
+    color: #888888;
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+    .account-card {
+        padding: 20px;
+        gap: 16px;
+    }
+
+    .account-details h2 {
+        font-size: 19px;
+    }
+
+    .account-details span,
+    .balance-label {
+        font-size: 15px;
+    }
+
+    .balance-amount {
+        font-size: 25px;
+    }
+}
+
