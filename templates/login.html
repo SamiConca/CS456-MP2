@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frog Banking | Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <img
+            src="{{ url_for('static', filename='images/frog-logo.svg') }}"
+            alt="Frog logo"
+            class="site-logo"
+        >
+        <div class="header-stripe"></div>
+    </header>
+
+<div class="signon-container">
+
+    <div class="sign-top">
+        <h2>Good afternoon</h2>
+        <span>Sign in to manage your banking account.</span>
+    </div>
+
+    <form action="/login" method="POST">
+
+        <div class="form-field">
+            <label for="username">Username</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                autocomplete="username"
+                required
+            >
+        </div>
+
+        <div class="form-field">
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                autocomplete="current-password"
+                required
+            >
+        </div>
+    <div class="form-button">
+        <button type="submit">Sign In</button>
+    </div>
+    </form>
+</div>
+
+</body>
+</html>
+
