@@ -1,12 +1,27 @@
 .site-header {
     background-color: #164B35;
-    height: 120px;
     position: relative;
 
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 32px;
+    padding: 16px 32px;
+
+    & > .content {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: space-between;
+
+        @media screen and (max-width: 443px) {
+            & {
+                align-items: stretch;
+                flex-direction: column;
+            }
+        }
+    }
 }
 
 .header-button {
