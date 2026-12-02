@@ -6,24 +6,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Frog Banking | Login</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='scripts/login.js') }}" defer></script>
 </head>
 <body>
     <header class="site-header">
-        <img
-            src="{{ url_for('static', filename='images/frog-logo.svg') }}"
-            alt="Frog logo"
-            class="site-logo"
-        >
+        <div class="content">
+            <img
+                src="{{ url_for('static', filename='images/frog-logo.svg') }}"
+                alt="Frog logo"
+                class="site-logo"
+            >
+            <button type="button" class="header-button">Sign In</button>
+        </div>
         <div class="header-stripe"></div>
-
-        <button type="button" class="header-button">Sign In</button>
     </header>
 
 <div class="signon-container">
 
     <div class="sign-top">
-        <h2>Good afternoon</h2>
+        <h2 id="time"></h2>
         <span>Sign in to manage your banking account.</span>
+        {% if error %}
+            <span class="error">Invalid username or password.</span>
+        {% endif %}
     </div>
 
     <form action="/login" method="POST">
