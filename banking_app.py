@@ -8,6 +8,13 @@ AUTH_URL = "http://localhost:5001"
 accounts = {}
 
 
+def create_accounts():
+    with open("creds.csv", "r") as users:
+        for line in users:
+            line_user, _ = line.split(",")
+            accounts[line_user] = Account(line_user, 5.00)
+
+
 @app.get("/")
 def login_page():
     return render_template("login.html")
@@ -88,9 +95,7 @@ class Account:
         return self._balance
 
 
-accounts["ribbit"] = Account("ribbit", 5.00) # TODO: Replace with actual user data (from hashed file) and balance
-
-
-
 if __name__ == "__main__":
+    create_accounts()
+    print("[BANKING APP] Running.")
     app.run(debug=True, port=5000)
