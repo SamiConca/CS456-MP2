@@ -1,4 +1,7 @@
 import requests
+import random
+import string
+
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
@@ -15,6 +18,11 @@ user_table = {
 }
 active_session_tokens = []
 
+def generate_token():
+    length = 8
+    characters = string.ascii_letters + string.digits
+    random_string = ''.join(random.choices(characters, k=length))
+    return random_string
 
 @app.post("/login")
 def authenticate_login():
@@ -25,10 +33,10 @@ def authenticate_login():
     print("Made it here")
     if user in user_table and user_table[user]["password"] == pw:
         print("[AUTHENTICATION] Login Successful!")
+        session_token = generate_token()
+        active_session_tokens.append(session_token)
 
-        ##TODO: Generate a new session token, add it to the list, return it in return
-        
-        return jsonify(session_token="Test1234"), 200 ## Temp
+        return jsonify(session_token=session_token), 200 ## Temp
     else:
         print("[AUTHENTICATION] Login Failed.")
         return jsonify({"Error": "Username or password incorrect"}), 401
