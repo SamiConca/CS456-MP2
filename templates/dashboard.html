@@ -60,7 +60,7 @@
             const response = await fetch(endpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: "ribbit", amount })
+                body: JSON.stringify({ name: "{{ user }}", amount })
             });
 
             const result = await response.json();
