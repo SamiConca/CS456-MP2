@@ -1,4 +1,4 @@
-# CS456-MP2
+# ![frog](static/favicon.svg) CS456-MP2 
 MP2 repo for team frog
 
 To start:
