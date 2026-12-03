@@ -3,6 +3,18 @@ from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
+user_table = {
+    "admin": {
+        "password": "admin",
+        "permission": "admin"
+    },
+    "user": {
+        "password": "password",
+        "permission": "user"
+    }
+}
+active_session_tokens = []
+
 
 @app.post("/login")
 def authenticate_login():
@@ -10,10 +22,17 @@ def authenticate_login():
     user = data["username"]
     pw = data["password"]
 
-    # TODO
-    # Should verify credentials and generate a token
+    print("Made it here")
+    if user in user_table and user_table[user]["password"] == pw:
+        print("[AUTHENTICATION] Login Successful!")
 
-    return jsonify(session_token="Test1234"), 200
+        ##TODO: Generate a new session token, add it to the list, return it in return
+        
+        return jsonify(session_token="Test1234"), 200 ## Temp
+    else:
+        print("[AUTHENTICATION] Login Failed.")
+        return jsonify({"Error": "Username or password incorrect"}), 401
+
 
 
 @app.post("/check_token")
@@ -29,4 +48,5 @@ def authenticate_session():
 
 
 if __name__ == "__main__":
+    print("[AUTHENTICATION] Running.")
     app.run(debug=True, port=5001)
