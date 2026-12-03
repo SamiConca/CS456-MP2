@@ -40,15 +40,40 @@
     </div>
 
     <div class="dashboard-buttons">
-        <button type="button" class="deposit-button">
+        <button type="button" id="deposit" class="deposit-button">
             Deposit
         </button>
 
-        <button type="button" class="withdraw-button">
+        <button type="button" id="withdraw" class="withdraw-button">
             Withdraw
         </button>
     </div>
 </div>
+
+<script>
+    async function transaction(endpoint) {
+        const amount = Number(document.getElementById("amount").value);
+
+        try {
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: "ribbit", amount })
+            });
+
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.error || "Transaction failed");
+            }
+            document.getElementById("balance").textContent = "$" + Number(result.balance).toFixed(2);
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    document.getElementById("deposit").addEventListener("click", () => {transaction("/deposit");});
+    document.getElementById("withdraw").addEventListener("click", () => {transaction("/withdraw");});
+</script>
 
 <div class="account-card">
 
@@ -58,7 +83,7 @@
     </div>
 
     <div class="account-balance">
-        <span class="balance-amount">
+        <span class="balance-amount" id="balance">
                 ${{ "%.2f"|format(balance) }}
         </span>
         <span class="balance-label">Available balance</span>
