@@ -3,5 +3,7 @@ MP2 repo for team frog
 
 To start:
 python banking_app.py
+
 python authentication.py
-and visit localhost:5000 :)
+
+then visit http://localhost:5000 :)
