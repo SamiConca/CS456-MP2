@@ -5,6 +5,8 @@ app = Flask(__name__)
 
 AUTH_URL = "http://localhost:5001"
 
+accounts = {}
+
 
 @app.get("/")
 def login_page():
@@ -43,6 +45,50 @@ def dashboard():
     if auth.status_code != 200:
         return jsonify(error="invalid or expired session"), 401
     return render_template("dashboard.html", user=auth.json()["user"], balance=5.00)
+
+
+@app.route("/deposit", methods=["POST"])
+def deposit(): # TODO: Use SQLLite database to update balance
+    data = request.json
+    acc = accounts.get(data['name'])
+    if not acc:
+        return jsonify({"error": "Account not found"}), 404
+    new_balance = acc.deposit(data['amount'])
+    return jsonify({"balance": new_balance})
+
+
+@app.route("/withdraw", methods=["POST"])
+def withdraw(): # TODO: Use SQLLite database to update balance
+    data = request.json
+    acc = accounts.get(data['name'])
+    if not acc:
+        return jsonify({"error": "Account not found"}), 404
+    new_balance = acc.withdraw(data['amount'])
+    if new_balance is None:
+        return jsonify({"error": "Insufficient funds"}), 400
+    return jsonify({"balance": new_balance})
+
+
+class Account:
+    def __init__(self, user, balance):
+        self.user = user
+        self._balance = balance
+
+    def deposit(self, amount):
+        self._balance += amount
+        return self._balance
+
+    def withdraw(self, amount):
+        if amount > self._balance:
+            return None
+        self._balance -= amount
+        return self._balance
+
+    def get_balance(self):
+        return self._balance
+
+
+accounts["ribbit"] = Account("ribbit", 5.00) # TODO: Replace with actual user data (from hashed file) and balance
 
 
 if __name__ == "__main__":
