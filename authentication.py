@@ -30,7 +30,7 @@ def authenticate_login():
             if bcrypt.checkpw(pw.encode("utf-8"), line_hash.rstrip().encode("utf-8")):
                 print("[AUTHENTICATION] Login Successful!")
                 session_token = generate_token()
-                active_session_tokens.append(session_token)
+                active_session_tokens.append((user, session_token))
                 return jsonify(session_token=session_token), 200 ## Temp
     
     print("[AUTHENTICATION] Login Failed.")
@@ -46,7 +46,11 @@ def authenticate_session():
     # Check it is not expired, update expiry
     # Should return user owning token
 
-    return jsonify(user="ribbit"), 200
+    for user, session_token in active_session_tokens:
+        if session_token == token:
+            return jsonify(user=user), 200
+
+    return jsonify(error="invalid or expired session"), 401
 
 
 if __name__ == "__main__":
