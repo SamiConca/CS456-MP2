@@ -48,7 +48,7 @@ def dashboard():
 
 
 @app.route("/deposit", methods=["POST"])
-def deposit(): # TODO: Use SQLLite database to update balance
+def deposit():
     data = request.json
     acc = accounts.get(data['name'])
     if not acc:
@@ -58,7 +58,7 @@ def deposit(): # TODO: Use SQLLite database to update balance
 
 
 @app.route("/withdraw", methods=["POST"])
-def withdraw(): # TODO: Use SQLLite database to update balance
+def withdraw():
     data = request.json
     acc = accounts.get(data['name'])
     if not acc:
@@ -89,6 +89,7 @@ class Account:
 
 
 accounts["ribbit"] = Account("ribbit", 5.00) # TODO: Replace with actual user data (from hashed file) and balance
+
 
 
 if __name__ == "__main__":
