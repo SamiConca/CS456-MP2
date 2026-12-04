@@ -54,12 +54,12 @@ def dashboard():
 def deposit():
     result = check_session_token()
     if result is None:
-        return jsonify(error="invalid or expired session"), 401
+        return jsonify(error="Invalid or expired session. Please click log out, then log back in."), 401
     
     data = request.json
     acc = accounts.get(data['name'])
     if not acc:
-        return jsonify({"error": "Account not found"}), 404
+        return jsonify(error="Account not found."), 404
     new_balance = acc.deposit(data['amount'])
     return jsonify({"balance": new_balance})
 
@@ -68,16 +68,26 @@ def deposit():
 def withdraw():
     result = check_session_token()
     if result is None:
-        return jsonify(error="invalid or expired session"), 401
+        return jsonify(error="Invalid or expired session. Please click log out, then log back in."), 401
     
     data = request.json
     acc = accounts.get(data['name'])
     if not acc:
-        return jsonify({"error": "Account not found"}), 404
+        return jsonify(error="Account not found."), 404
     new_balance = acc.withdraw(data['amount'])
     if new_balance is None:
-        return jsonify({"error": "Insufficient funds"}), 400
+        return jsonify(error="Insufficient funds."), 400
     return jsonify({"balance": new_balance})
+
+
+@app.route("/logout")
+def logout():
+    session_token = request.cookies.get("session_token")
+    if session_token:
+        requests.post(f"{AUTH_URL}/logout", json={"session_token": session_token}, timeout=3)
+    response = redirect(url_for("login_page"))
+    response.set_cookie("session_token", "", expires=0)
+    return response
 
 
 class Account:

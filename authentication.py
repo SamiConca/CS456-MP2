@@ -68,6 +68,19 @@ def expire():
     SESSION_TABLE.remove((session_token, session_record))
 
 
+def logout():
+    token = request.get_json()["session_token"]
+
+    for session_token, session_record in SESSION_TABLE:
+        if session_token == token:
+            SESSION_TABLE.remove((session_token, session_record))
+            active_session_tokens.remove(session_token)
+            print(f"[AUTHENTICATION] User {session_record.user} logged out.")
+            return jsonify(message="Logged out successfully"), 200
+
+    return jsonify(error="invalid or expired session"), 401
+
+
 class SessionRecord:
     def __init__(self, user, expire_at):
         self.user = user
