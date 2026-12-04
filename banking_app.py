@@ -43,19 +43,19 @@ def try_login():
 
 @app.route("/dashboard")
 def dashboard():
-    session_token = request.cookies.get("session_token")
-    if not session_token:
+    result = check_session_token()
+    if result is None:
         return redirect(url_for("login_page"))
-    auth = requests.post(
-        f"{AUTH_URL}/check_token", json={"session_token": session_token}, timeout=3
-    )
-    if auth.status_code != 200:
-        return jsonify(error="invalid or expired session"), 401
-    return render_template("dashboard.html", user=auth.json()["user"], balance=5.00)
+
+    return render_template("dashboard.html", user=result.json()["user"], balance=5.00)
 
 
 @app.route("/deposit", methods=["POST"])
 def deposit():
+    result = check_session_token()
+    if result is None:
+        return jsonify(error="invalid or expired session"), 401
+    
     data = request.json
     acc = accounts.get(data['name'])
     if not acc:
@@ -66,6 +66,10 @@ def deposit():
 
 @app.route("/withdraw", methods=["POST"])
 def withdraw():
+    result = check_session_token()
+    if result is None:
+        return jsonify(error="invalid or expired session"), 401
+    
     data = request.json
     acc = accounts.get(data['name'])
     if not acc:
@@ -93,6 +97,18 @@ class Account:
 
     def get_balance(self):
         return self._balance
+
+
+def check_session_token():
+    session_token = request.cookies.get("session_token")
+    if not session_token:
+        return None
+    auth = requests.post(
+        f"{AUTH_URL}/check_token", json={"session_token": session_token}, timeout=3
+    )
+    if auth.status_code != 200:
+        return None
+    return auth
 
 
 if __name__ == "__main__":
