@@ -7,10 +7,10 @@ import string
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
-
 active_session_tokens = []
-
 SESSION_TABLE = []
+lock_out_table = {}
+login_table = []
 
 def generate_token():
     length = 8
@@ -18,28 +18,73 @@ def generate_token():
     random_string = ''.join(random.choices(characters, k=length))
     return random_string
 
+def check_login_attempts(username, current_time):
+
+    if username in lock_out_table:
+        if current_time - lock_out_table[username]["lockout_time"] < timedelta(minutes=5):
+            print("[AUTHENTICATION] User is currently locked out.")
+            return "lock", jsonify({"Error": "Please try again later."}), 429
+        else:
+            del lock_out_table[username]
+
+    user_attempts = [
+        attempt for attempt in login_table
+        if attempt["username"] == username
+        and current_time - attempt["timestamp"] <= timedelta(minutes=5)
+    ]
+
+    if len(user_attempts) >= 3:
+        lock_out_table[username] = {
+            "lockout_time": current_time
+        }
+
+        print("[AUTHENTICATION] User has exceeded the maximum number of login attempts.")
+
+        return "lock", jsonify({
+            "Error": "Too many failed login attempts. Please try again later."
+        }), 429
+
+    return "ok", None, None
+
+@app.post("/login")
 @app.post("/login")
 def authenticate_login():
     data = request.get_json()
     user = data["username"]
     pw = data["password"]
 
+    current_time = datetime.now()
+
+    # Check lockout before checking credentials
+    lock_status, response, status_code = check_login_attempts(user, current_time)
+
+    if lock_status == "lock":
+        return response, status_code
+
     with open("creds.csv", "r") as credentials:
-        # Read every line and try each credential pair until we get a match
         while line := credentials.readline():
             line_user, line_hash = line.split(",")
+
             if line_user != user:
                 continue
+
             if bcrypt.checkpw(pw.encode("utf-8"), line_hash.rstrip().encode("utf-8")):
                 print("[AUTHENTICATION] Login Successful!")
+
                 session_token = generate_token()
                 active_session_tokens.append(session_token)
+
                 expiry = datetime.now() + timedelta(minutes=5)
                 session_record = SessionRecord(user, expire_at=expiry)
                 SESSION_TABLE.append((session_token, session_record))
-                return jsonify(session_token=session_token), 200 ## Temp
-    
+
+                return jsonify(session_token=session_token), 200
+
     print("[AUTHENTICATION] Login Failed.")
+    login_table.append({"username": user,"timestamp": current_time})
+    lock_status, response, status_code = check_login_attempts(user, current_time)
+    if lock_status == "lock":
+        return response, status_code
     return jsonify({"Error": "Username or password incorrect"}), 401
 
 
