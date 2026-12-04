@@ -1,3 +1,4 @@
+import bcrypt
 import requests
 import random
 import string
@@ -6,16 +7,6 @@ from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
-user_table = {
-    "admin": {
-        "password": "admin",
-        "permission": "admin"
-    },
-    "user": {
-        "password": "password",
-        "permission": "user"
-    }
-}
 active_session_tokens = []
 
 def generate_token():
@@ -30,17 +21,20 @@ def authenticate_login():
     user = data["username"]
     pw = data["password"]
 
-    print("Made it here")
-    if user in user_table and user_table[user]["password"] == pw:
-        print("[AUTHENTICATION] Login Successful!")
-        session_token = generate_token()
-        active_session_tokens.append(session_token)
-
-        return jsonify(session_token=session_token), 200 ## Temp
-    else:
-        print("[AUTHENTICATION] Login Failed.")
-        return jsonify({"Error": "Username or password incorrect"}), 401
-
+    with open("creds.csv", "r") as credentials:
+        # Read every line and try each credential pair until we get a match
+        while line := credentials.readline():
+            line_user, line_hash = line.split(",")
+            if line_user != user:
+                continue
+            if bcrypt.checkpw(pw.encode("utf-8"), line_hash.rstrip().encode("utf-8")):
+                print("[AUTHENTICATION] Login Successful!")
+                session_token = generate_token()
+                active_session_tokens.append((user, session_token))
+                return jsonify(session_token=session_token), 200 ## Temp
+    
+    print("[AUTHENTICATION] Login Failed.")
+    return jsonify({"Error": "Username or password incorrect"}), 401
 
 
 @app.post("/check_token")
@@ -52,7 +46,11 @@ def authenticate_session():
     # Check it is not expired, update expiry
     # Should return user owning token
 
-    return jsonify(user="ribbit"), 200
+    for user, session_token in active_session_tokens:
+        if session_token == token:
+            return jsonify(user=user), 200
+
+    return jsonify(error="invalid or expired session"), 401
 
 
 if __name__ == "__main__":
