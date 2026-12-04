@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timedelta
 import bcrypt
 import requests
 import random
@@ -8,6 +9,8 @@ from flask import Flask, jsonify, request
 app = Flask(__name__)
 
 active_session_tokens = []
+
+SESSION_TABLE = []
 
 def generate_token():
     length = 8
@@ -30,7 +33,10 @@ def authenticate_login():
             if bcrypt.checkpw(pw.encode("utf-8"), line_hash.rstrip().encode("utf-8")):
                 print("[AUTHENTICATION] Login Successful!")
                 session_token = generate_token()
-                active_session_tokens.append((user, session_token))
+                active_session_tokens.append(session_token)
+                expiry = datetime.now() + timedelta(minutes=5)
+                session_record = SessionRecord(user, expire_at=expiry)
+                SESSION_TABLE.append((session_token, session_record))
                 return jsonify(session_token=session_token), 200 ## Temp
     
     print("[AUTHENTICATION] Login Failed.")
@@ -41,16 +47,32 @@ def authenticate_login():
 def authenticate_session():
     token = request.get_json()["session_token"]
 
-    # TODO
-    # Should check session against active table
-    # Check it is not expired, update expiry
-    # Should return user owning token
+    for session_token, session_record in SESSION_TABLE:
+        if session_record.expire_at < datetime.now():
+            SESSION_TABLE.remove((session_token, session_record))
+            print(f"[AUTHENTICATION] Session expired for user: {session_record.user}")
+            continue
 
-    for user, session_token in active_session_tokens:
         if session_token == token:
-            return jsonify(user=user), 200
+            return jsonify(user=session_record.user), 200
 
     return jsonify(error="invalid or expired session"), 401
+
+
+def expire():
+    for session_token, session_record in SESSION_TABLE:
+        if session_record.expire_at < datetime.now():
+            session_record.expired = True
+            active_session_tokens.remove(session_token)
+            print(f"[AUTHENTICATION] Session expired for user: {session_record.user}")
+    SESSION_TABLE.remove((session_token, session_record))
+
+
+class SessionRecord:
+    def __init__(self, user, expire_at):
+        self.user = user
+        self.expire_at = expire_at
+        self.expired = False
 
 
 if __name__ == "__main__":
