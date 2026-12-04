@@ -21,30 +21,28 @@ def generate_token():
 def check_login_attempts(username, current_time):
 
     if username in lock_out_table:
-        if current_time - lock_out_table[username]["lockout_time"] < timedelta(minutes=5):
+        if current_time - lock_out_table[username]["lockout_time"] < timedelta(minutes=.5):
             print("[AUTHENTICATION] User is currently locked out.")
             return "lock", jsonify({"Error": "Please try again later."}), 429
         else:
             del lock_out_table[username]
+            return "ok", None, None
 
-    user_attempts = [
-        attempt for attempt in login_table
-        if attempt["username"] == username
-        and current_time - attempt["timestamp"] <= timedelta(minutes=5)
-    ]
+    else:
+        user_attempts = [attempt for attempt in login_table if attempt["username"] == username and current_time - attempt["timestamp"] <= timedelta(minutes=5)]
 
-    if len(user_attempts) >= 3:
-        lock_out_table[username] = {
-            "lockout_time": current_time
-        }
+        if len(user_attempts) >= 3:
+            lock_out_table[username] = {
+                "lockout_time": current_time
+            }
 
-        print("[AUTHENTICATION] User has exceeded the maximum number of login attempts.")
+            print("[AUTHENTICATION] User has exceeded the maximum number of login attempts.")
 
-        return "lock", jsonify({
-            "Error": "Too many failed login attempts. Please try again later."
-        }), 429
+            return "lock", jsonify({
+                "Error": "Too many failed login attempts. Please try again later."
+            }), 429
 
-    return "ok", None, None
+        return "ok", None, None
 
 @app.post("/login")
 @app.post("/login")
