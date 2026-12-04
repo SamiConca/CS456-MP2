@@ -44,7 +44,7 @@ def check_login_attempts(username, current_time):
 
         return "ok", None, None
 
-@app.post("/login")
+
 @app.post("/login")
 def authenticate_login():
     data = request.get_json()
