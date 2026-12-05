@@ -17,10 +17,9 @@ then visit http://localhost:5000 :)
 
 ## Authorized Users List:
 
-USER, PW
-- admin, admin (admin has privilege to view balance and deposit/withdraw for any account)
-- ribbit, frog
-- meow, cat
-- bark, dog
-
-
+| USER     | PASSWORD | PRIVILEGE                            |
+| -------- | -------- | ------------------------------------ |
+| `admin`  | `admin`  | View, Deposit, Withdraw: Any account |
+| `ribbit` | `frog`   | View, Deposit, Withdraw: ribbit      |
+| `meow`   | `cat`    | View, Deposit, Withdraw: meow        |
+| `bark`   | `dog`    | View, Deposit, Withdraw: bark        |
