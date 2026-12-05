@@ -51,7 +51,7 @@ def dashboard():
 
     acc = accounts.get(result.json()["user"])
     current_balance = acc.get_balance()
-    return render_template("dashboard.html", user=result.json()["user"])
+    return render_template("dashboard.html", user=result.json()["user"], privilege=account_privilege(result.json()["user"]))
 
 @app.route("/balance", methods=["QUERY"])
 def balance():
@@ -153,7 +153,7 @@ def check_session_token():
 def account_privilege(username):
     with open("privileges.csv", "r") as perms:
         for row in perms:
-            user, privilege = row.split(",")
+            user, privilege = row.strip().split(",")
             if username == user:
                 return privilege
     return "standard"
