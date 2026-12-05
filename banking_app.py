@@ -9,7 +9,7 @@ accounts = {}
 
 
 def create_accounts():
-    with open("creds.csv", "r") as users:
+    with open("privileges.csv", "r") as users:
         for line in users:
             line_user, _ = line.split(",")
             accounts[line_user] = Account(line_user, 5.00)
@@ -51,8 +51,24 @@ def dashboard():
 
     acc = accounts.get(result.json()["user"])
     current_balance = acc.get_balance()
-    return render_template("dashboard.html", user=result.json()["user"], balance=current_balance)
+    return render_template("dashboard.html", user=result.json()["user"])
 
+@app.route("/balance", methods=["QUERY"])
+def balance():
+    result = check_session_token()
+    if result is None:
+        return jsonify(error="Invalid or expired session. Please click log out, then log back in."), 401
+
+    data = request.json
+    if account_privilege(result.json()["user"]) != "administrator" and result.json()["user"] != data["name"]:
+        return jsonify(error="Account does not have privilege to complete this action."), 401
+    
+    acc = accounts.get(data['name'])
+    if not acc:
+        return jsonify(error="Account not found."), 404
+        
+    current_balance = acc.get_balance()
+    return jsonify({"balance": current_balance})
 
 @app.route("/deposit", methods=["POST"])
 def deposit():
@@ -61,9 +77,13 @@ def deposit():
         return jsonify(error="Invalid or expired session. Please click log out, then log back in."), 401
     
     data = request.json
+    if account_privilege(result.json()["user"]) != "administrator" and result.json()["user"] != data["name"]:
+        return jsonify(error="Account does not have privilege to complete this action."), 401
+        
     acc = accounts.get(data['name'])
     if not acc:
         return jsonify(error="Account not found."), 404
+        
     new_balance = acc.deposit(data['amount'])
     return jsonify({"balance": new_balance})
 
@@ -75,9 +95,13 @@ def withdraw():
         return jsonify(error="Invalid or expired session. Please click log out, then log back in."), 401
     
     data = request.json
+    if account_privilege(result.json()["user"]) != "administrator" and result.json()["user"] != data["name"]:
+        return jsonify(error="Account does not have privilege to complete this action."), 401
+    
     acc = accounts.get(data['name'])
     if not acc:
         return jsonify(error="Account not found."), 404
+        
     new_balance = acc.withdraw(data['amount'])
     if new_balance is None:
         return jsonify(error="Insufficient funds."), 400
@@ -123,6 +147,16 @@ def check_session_token():
     if auth.status_code != 200:
         return None
     return auth
+
+
+# This isn't as runtime efficient because it's done every time we perform something that checks access, but it is more secure if access does change during runtime
+def account_privilege(username):
+    with open("privileges.csv", "r") as perms:
+        for row in perms:
+            user, privilege = row.split(",")
+            if username == user:
+                return privilege
+    return "standard"
 
 
 if __name__ == "__main__":

@@ -75,6 +75,28 @@
 
     document.getElementById("deposit").addEventListener("click", () => {transaction("/deposit");});
     document.getElementById("withdraw").addEventListener("click", () => {transaction("/withdraw");});
+
+    async function balance() {
+        const username = (document.getElementById("username") == null) ? "{{ user }}" : document.getElementById("username").innerHTML;
+
+        try {
+            const response = await fetch("/balance", {
+                method: "QUERY",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: username })
+            });
+
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.error || "Revtrieval failed");
+            }
+            document.getElementById("balance").textContent = "$" + Number(result.balance).toFixed(2);
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    balance();
 </script>
 
 <div class="account-card">
@@ -85,9 +107,7 @@
     </div>
 
     <div class="account-balance">
-        <span class="balance-amount" id="balance">
-                ${{ "%.2f"|format(balance) }}
-        </span>
+        <span class="balance-amount" id="balance"></span>
         <span class="balance-label">Available balance</span>
     </div>
 

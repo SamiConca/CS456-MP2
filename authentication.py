@@ -13,7 +13,7 @@ lock_out_table = {}
 login_table = []
 
 def generate_token():
-    length = 8
+    length = 64
     characters = string.ascii_letters + string.digits
     random_string = ''.join(random.choices(characters, k=length))
     return random_string
