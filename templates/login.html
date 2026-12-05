@@ -28,6 +28,9 @@
     <div class="sign-top">
         <h2 id="time"></h2>
         <span>Sign in to manage your banking account.</span>
+        {% if lockout %}
+            <span class="error">Too many failed login attempts. Please try again in five minutes.</span>
+        {% endif %}
         {% if error %}
             <span class="error">Invalid username or password.</span>
         {% endif %}
