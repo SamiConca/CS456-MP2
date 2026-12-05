@@ -90,14 +90,22 @@ def authenticate_login():
 def authenticate_session():
     token = request.get_json()["session_token"]
 
-    for session_token, session_record in SESSION_TABLE:
-        if session_record.expire_at < datetime.now():
-            SESSION_TABLE.remove((session_token, session_record))
-            print(f"[AUTHENTICATION] Session expired for user: {session_record.user}")
+    if not token:
+        return jsonify(error="invalid or expired session"), 401
+
+    for index, (stored_token, session) in enumerate(SESSION_TABLE):
+        if stored_token != token:
             continue
 
-        if session_token == token:
-            return jsonify(user=session_record.user), 200
+        if session.expire_at < datetime.now():
+            SESSION_TABLE.pop(index)
+            if stored_token in active_session_tokens:
+                active_session_tokens.remove(token)
+            print(f"[AUTHENTICATION] Session expired for user: {session.user}")
+            return jsonify(error="invalid or expired session"), 401
+
+        session.expire_at = datetime.now() + timedelta(minutes=5)
+        return jsonify(user=session.user), 200
 
     return jsonify(error="invalid or expired session"), 401
 
