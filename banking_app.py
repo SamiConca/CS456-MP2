@@ -49,7 +49,9 @@ def dashboard():
     if result is None:
         return redirect(url_for("login_page"))
 
-    return render_template("dashboard.html", user=result.json()["user"], balance=5.00)
+    acc = accounts.get(result.json()["user"])
+    current_balance = acc.get_balance()
+    return render_template("dashboard.html", user=result.json()["user"], balance=current_balance)
 
 
 @app.route("/deposit", methods=["POST"])
