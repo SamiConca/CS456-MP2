@@ -31,7 +31,7 @@ def check_login_attempts(username, current_time):
     else:
         user_attempts = [attempt for attempt in login_table if attempt["username"] == username and current_time - attempt["timestamp"] <= timedelta(minutes=5)]
 
-        if len(user_attempts) >= 3:
+        if len(user_attempts) >= 5:
             lock_out_table[username] = {
                 "lockout_time": current_time
             }

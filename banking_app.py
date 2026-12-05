@@ -30,6 +30,8 @@ def try_login():
         },
         timeout=3,
     )
+    if auth.status_code == 429:
+        return render_template("login.html", lockout=True)
     if auth.status_code != 200:
         return render_template("login.html", error=True)
     dashboard_redirect = redirect(url_for("dashboard"))
