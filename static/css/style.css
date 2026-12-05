@@ -70,32 +70,13 @@
 }
 
 .sign-top h2 {
-    margin-bottom: 8px;
+    margin: 8px 0;
     color: #164B35;
 }
 
 .sign-top span {
     color: #666666;
     font-size: 14px;
-}
-
-.form-field {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 18px;
-}
-
-.form-field label {
-    margin-bottom: 6px;
-    font-size: 14px;
-    color: #333333;
-}
-
-.form-field input {
-    padding: 12px;
-    border: 1px solid #cccccc;
-    border-radius: 5px;
-    font-size: 15px;
 }
 
 .form-field input:focus {
